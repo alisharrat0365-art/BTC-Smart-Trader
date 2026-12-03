@@ -48,8 +48,8 @@ jobs:
           mkdir -p unpacked
           unzip -o "$ZIP_FILE" -d unpacked
 
-          echo "Project files:"
-          find unpacked -maxdepth 4 -type f | head -100
+          echo "Project extracted successfully"
+          find unpacked -type f | head -100
 
       - name: Build APK
         run: |
@@ -70,7 +70,7 @@ jobs:
 
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
 
-          echo "Building project in: $PROJECT_DIR"
+          echo "Project directory: $PROJECT_DIR"
 
           cd "$PROJECT_DIR"
 
@@ -79,6 +79,16 @@ jobs:
             ./gradlew --no-daemon assembleRelease
           else
             gradle --no-daemon assembleRelease
+          fi
+
+      - name: Check APK
+        run: |
+          echo "Searching for APK..."
+          find unpacked -type f -name '*.apk'
+
+          if ! find unpacked -type f -name '*.apk' | grep -q .; then
+            echo "APK file was not generated"
+            exit 1
           fi
 
       - name: Save APK
